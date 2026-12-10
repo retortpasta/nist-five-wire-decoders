@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=19mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\title{Five-Wire Encoders for\\ 22-Input Symmetric Circuits}
+\author{Prepared for Yusuke Saito with OpenAI Codex}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A two-stage implementation of a symmetric Boolean function first compresses 22 input bits to five weighted bits, using 18 AND gates. For two explicit compressors, independent decoders with at most three more AND gates realize exactly 5,485,568 and 6,173,696 symmetric truth vectors respectively. The difference results from a single missing code word. This is a restricted-architecture result, not a solution to the unrestricted NIST problem.
+\end{abstract}
+
+\section{The encoder images}
+The weighted wire labels are $(1,2,4,8,8)$; ordinary word indices instead use bit place values $(1,2,4,8,16)$.
+We use exact integer half adders (two equal-weight bits to a sum and a double-weight carry) and full adders (three to two); each costs one AND with free XOR and NOT.
+
+One explicit 30-word encoder begins by compressing independent blocks of 15 and 7 inputs to their binary counts using 11 and 4 full adders respectively, counting in increasing columns. Add their lower three bits by one half adder and two full adders, retaining the 15-bit block's most significant count bit separately. For each value of that retained bit, the lower count in the first block runs from 0 to 7 and the second block's count independently runs from 0 to 7. Their sum runs from 0 to 14. Thus exactly words 15 and 31 are missing.
+
+For an explicit 31-word encoder, start instead with one half adder at weight 1; mark its two outputs. Process full adders by increasing weight. At weight 1 use nine triples with no mark followed by one with one mark. At weight 2 use four unmarked triples followed by one with two marks. At weight 4 use two triples, each with one mark. When a full adder touches a mark, replace selected marks by marks on both outputs. The live Boolean words after the half adder exclude exactly the event that all marked wires are one. A full adder keeps this invariant: if any input is marked, only input count three forces all its selected marked inputs to be one, so both output bits must be marked. The final marked set is all five wires; only word 31 is missing. Both encoders have 17 full adders and one half adder.
+
+\section{Exact decoder enumeration}
+A decoder gate is a product of affine forms in the external bits and previous AND signals. Constants in its operands can be dropped because the product changes by an available affine form, which can be absorbed in all later uses. Dependent homogeneous operands yield only an available linear form. For a two-dimensional space of operands, any two bases give products differing by a linear form, using $x^2=x$ for Boolean signals. It suffices to enumerate one basis per two-dimensional space of formal forms at each stage. Over 5, 6, and 7 signals the respective numbers of spaces are 155, 651 and 2667. Enumerate the products on all 32 words and allow any XOR combination of gates in the output. Affine external terms are handled separately.
+
+There are eight potential equal-weight pairs of words, $8+i,16+i$ for $0\le i<8$. All eight constraints apply in the 31-word encoder; only the first seven apply in the 30-word encoder, as word 15 is absent. An affine term changes the differences on these pairs by the same bit. Thus a candidate can be made to respect the weight classes exactly when the required differences are constant. Normalize by choosing the unique affine adjustment making the output zero at word zero and the five unit words. This forces the pair $(8,16)$ to agree. After normalization, read representative words $0$ through $14$ and $23$ through $30$, one per weight. Each normalized vector stands for 32 ordinary vectors, corresponding to affine additions that respect the classes. The checked enumeration records the first gate count for each normalized vector.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Reachable words & 0 AND & 1 AND & 2 AND & 3 AND & 4 AND\\
+\midrule
+31 & 32 & 1,376 & 72,832 & 5,411,328 & 2,903,040\\
+30 & 32 & 1,376 & 72,832 & 6,099,456 & 2,214,912\\
+\bottomrule
+\end{tabular}
+\end{center}
+Four ANDs suffice for any five-input Boolean function~\cite{calik}, so the remainder is exactly the four-gate class. The 30-word encoder deletes a constraint from the 31-word image, making its feasible set a superset. The 688,128 targets gained are relative to the particular 31-word encoder, not to all previous constructions.
+
+\paragraph{Prior work and scope.}
+The published NIST analysis~\cite{nist} includes different architectures and gives the unrestricted maximum a bracket of 21 to 22. The informal MF-170 report~\cite{mf} analyzes a concrete 31-word schedule; our direct gate enumeration reproduces its reported aggregate before comparing the alternate encoder. We found no preceding identical comparison in our targeted search but make no priority claim. This note is unrefereed. OpenAI Codex assisted with proof, search, code and writing.
+
+\begin{thebibliography}{3}
+\bibitem{nist} L. T. A. N. Brandão et al., \emph{Upper Bounds on the Multiplicative Complexity of Symmetric Boolean Functions}, 2019. \url{https://doi.org/10.1007/s12095-019-00377-3}
+\bibitem{calik} Ç. Çalık, M. Sönmez Turan, and R. Peralta, \emph{The Multiplicative Complexity of 6-variable Boolean Functions}, 2018, Sec. 4. \url{https://pmc.ncbi.nlm.nih.gov/articles/PMC7802510/}
+\bibitem{mf} \emph{Exhaustion of the $t=5$ Two-Phase Route for 22-Variable Symmetric Functions}, MF-170, September 2026, unrefereed. \url{https://slopdealer.com/research/papers/mf-170/}
+\end{thebibliography}
+\end{document}
